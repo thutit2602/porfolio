@@ -1,0 +1,1057 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Góc Nhỏ Của Minh Thu | OS</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Quicksand:wght@400;600;700&display=swap');
+
+    /* THEME VARIABLES */
+    :root {
+      --bg-image: linear-gradient(135deg, #fce7f3 0%, #e0e7ff 100%);
+      /* Soft Pastel Pink to Blue Gradient */
+      --panel-bg: rgba(255, 245, 248, 0.85);
+      --panel-border: rgba(255, 255, 255, 0.6);
+      --text-main: #334155;
+      --text-highlight: #db2777;
+      --text-accent: #ec4899;
+      --icon-color: #f472b6;
+      --font-family: 'Quicksand', Tahoma, Geneva, sans-serif;
+    }
+
+    [data-theme="dark"] {
+      --bg-image: url('https://images.unsplash.com/photo-1534447677768-be436bb09401?q=80&w=2564&auto=format&fit=crop');
+      /* Starry night */
+      --panel-bg: rgba(15, 23, 42, 0.85);
+      --panel-border: rgba(255, 255, 255, 0.1);
+      --text-main: #e2e8f0;
+      --text-highlight: #38bdf8;
+      --text-accent: #60a5fa;
+      --icon-color: #38bdf8;
+    }
+
+    [data-theme="windows"] {
+      --bg-image: linear-gradient(135deg, #0ea5e9 0%, #1e3a8a 100%);
+      /* Windows Modern Blue */
+      --panel-bg: rgba(243, 244, 246, 0.85);
+      --panel-border: rgba(255, 255, 255, 0.6);
+      --text-main: #1f2937;
+      --text-highlight: #2563eb;
+      --text-accent: #3b82f6;
+      --icon-color: #2563eb;
+      --font-family: 'Segoe UI', Tahoma, Geneva, sans-serif;
+    }
+
+    body {
+      background-image: var(--bg-image);
+      background-color: var(--bg-color, transparent);
+      background-size: cover;
+      background-position: center;
+      background-attachment: fixed;
+      font-family: var(--font-family);
+      overflow: hidden;
+      transition: background-image 0.5s ease;
+      color: var(--text-main);
+    }
+
+    /* Intro screen */
+    #intro-screen {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: #0f172a;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      transition: opacity 1s ease, visibility 1s;
+      color: white;
+    }
+
+    .intro-text {
+      font-family: 'Space Mono', monospace;
+      font-size: 1.5rem;
+      margin-bottom: 30px;
+      text-align: center;
+      opacity: 0;
+      animation: fadeIn 1.5s forwards 0.5s;
+    }
+
+    .enter-btn {
+      padding: 12px 30px;
+      font-size: 1.1rem;
+      font-family: 'Quicksand', sans-serif;
+      font-weight: 600;
+      border: 2px solid #ec4899;
+      border-radius: 8px;
+      background: rgba(236, 72, 153, 0.2);
+      color: white;
+      cursor: pointer;
+      transition: all 0.3s;
+      opacity: 0;
+      animation: fadeIn 1.5s forwards 1.5s;
+    }
+
+    .enter-btn:hover {
+      background: #ec4899;
+      box-shadow: 0 0 20px rgba(236, 72, 153, 0.6);
+      transform: scale(1.05);
+    }
+
+    @keyframes fadeIn {
+      to {
+        opacity: 1;
+      }
+    }
+
+    /* Theme Styles Applied */
+    .glass-panel {
+      background: var(--panel-bg);
+      backdrop-filter: blur(25px);
+      -webkit-backdrop-filter: blur(25px);
+      border: 1px solid var(--panel-border);
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+      color: var(--text-main);
+    }
+
+    .taskbar {
+      background: var(--panel-bg);
+      backdrop-filter: blur(30px);
+      -webkit-backdrop-filter: blur(30px);
+      border-top: 1px solid var(--panel-border);
+    }
+
+
+
+    /* Window animations */
+    .window-app {
+      transition: opacity 0.2s, transform 0.2s;
+    }
+
+    /* Pet & Speech Bubble */
+    #virtual-pet {
+      position: absolute;
+      bottom: 70px;
+      right: 20px;
+      z-index: 50;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      pointer-events: none;
+      /* So it doesn't block clicks */
+    }
+
+    #pet-bubble {
+      background: white;
+      color: #333;
+      padding: 10px 15px;
+      border-radius: 15px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+      margin-bottom: 10px;
+      max-width: 200px;
+      text-align: center;
+      position: relative;
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+
+    #pet-bubble::after {
+      content: '';
+      position: absolute;
+      bottom: -10px;
+      right: 30px;
+      border-width: 10px 10px 0;
+      border-style: solid;
+      border-color: white transparent transparent transparent;
+      display: block;
+      width: 0;
+    }
+
+    .pet-icon {
+      font-size: 3rem;
+      animation: bounce 2s infinite ease-in-out;
+      filter: drop-shadow(0 5px 5px rgba(0, 0, 0, 0.3));
+    }
+
+    /* Sticky Note */
+    #sticky-note {
+      position: absolute;
+      top: 50px;
+      right: 50px;
+      width: 200px;
+      background: #fef08a;
+      /* yellow-200 */
+      color: #333;
+      padding: 15px;
+      box-shadow: 3px 3px 10px rgba(0, 0, 0, 0.2);
+      font-family: 'Space Mono', monospace;
+      font-size: 0.85rem;
+      z-index: 10;
+      transform: rotate(2deg);
+      cursor: grab;
+      user-select: none;
+    }
+
+    [data-theme="dark"] #sticky-note {
+      background: #fde047;
+    }
+
+    @keyframes bounce {
+
+      0%,
+      100% {
+        transform: translateY(0);
+      }
+
+      50% {
+        transform: translateY(-10px);
+      }
+    }
+
+    /* Particles */
+    .particle {
+      position: absolute;
+      top: -20px;
+      pointer-events: none;
+      z-index: 1;
+      animation: fall linear infinite;
+    }
+
+    .particle.petal {
+      background: linear-gradient(135deg, #ffb7c5, #ffa6c9);
+      border-radius: 15px 0 15px 0;
+    }
+
+    .particle.snow {
+      background: white;
+      border-radius: 50%;
+      box-shadow: 0 0 5px white;
+    }
+
+    @keyframes fall {
+      0% {
+        top: -10px;
+        transform: translateX(0) rotate(0deg);
+        opacity: 0.8;
+      }
+
+      100% {
+        top: 105vh;
+        transform: translateX(100px) rotate(360deg);
+        opacity: 0.1;
+      }
+    }
+
+    /* Desktop icon text shadow for readability */
+    .desktop-icon-text {
+      text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.8);
+    }
+
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: var(--icon-color);
+      border-radius: 10px;
+    }
+
+    /* Custom Theme Switcher Menu */
+    #theme-menu {
+      position: absolute;
+      bottom: 60px;
+      right: 15px;
+      display: none;
+    }
+  </style>
+</head>
+
+<body data-theme="default" class="h-screen w-screen relative selection:bg-pink-200 selection:text-pink-900">
+
+  <!-- ================= MÀN HÌNH INTRO ================= -->
+  <div id="intro-screen">
+    <div class="intro-text">
+      "Chào mừng bạn đến với thế giới của Minh Thu..."<br>
+      <span class="text-sm text-pink-300 mt-4 block font-sans">Hãy bật âm thanh để có trải nghiệm tốt nhất nhé!
+        🎧</span>
+    </div>
+    <button class="enter-btn" onclick="enterDesktop()">Khởi động Hệ Thống</button>
+  </div>
+
+  <audio id="bg-music" loop>
+    <!-- CHÈN LINK BÀI HÁT YÊU THÍCH (FILE MP3) CỦA BẠN VÀO THUỘC TÍNH src DƯỚI ĐÂY -->
+    <source src="nhạc background.mp3" type="audio/mpeg">
+  </audio>
+
+  <!-- ================= VIRTUAL PET ================= -->
+  <div id="virtual-pet">
+    <div id="pet-bubble">Chào bạn! Mình là Cá Song Ngư.</div>
+    <div class="pet-icon" id="pet-character">🐠</div>
+  </div>
+
+  <!-- ================= STICKY NOTE ================= -->
+  <div id="sticky-note" class="window-draggable rounded-br-2xl">
+    <div class="font-bold border-b border-yellow-400 pb-1 mb-2">📌 To-Do List</div>
+    <ul class="list-disc pl-4 space-y-2">
+      <li>Chạy deadline Kinh tế quốc tế.</li>
+      <li>Uống đủ 2 lít nước.</li>
+      <li>Đừng overthinking lúc 2h sáng nữa Thu ơi!</li>
+    </ul>
+  </div>
+
+  <!-- ================= MÀN HÌNH CHÍNH (ICONS) ================= -->
+  <div class="p-2 flex flex-col gap-3 h-[calc(100vh-3.5rem)] z-10 relative flex-wrap content-start w-full"
+    id="desktop-area">
+
+    <!-- Icon 1: Giới thiệu -->
+    <div
+      class="w-20 flex flex-col items-center cursor-pointer hover:bg-white/20 p-2 rounded-lg transition duration-200 border border-transparent hover:border-white/30 desktop-icon"
+      data-hover-text="Người đứng sau trang web này là một cô gái siêu dễ thương đấy!"
+      onclick="openWindow('window-about')">
+      <i class="fas fa-user-astronaut text-4xl text-pink-300 drop-shadow-md mb-2"></i>
+      <span class="text-[11px] font-medium text-white desktop-icon-text text-center leading-tight">Giới Thiệu</span>
+    </div>
+
+    <!-- Icon 2: Kỹ năng -->
+    <div
+      class="w-20 flex flex-col items-center cursor-pointer hover:bg-white/20 p-2 rounded-lg transition duration-200 border border-transparent hover:border-white/30 desktop-icon"
+      data-hover-text="Skill xịn xò lắm nha, xem thử đi!" onclick="openWindow('window-skills')">
+      <i class="fas fa-chart-pie text-4xl text-pink-300 drop-shadow-md mb-2"></i>
+      <span class="text-[11px] font-medium text-white desktop-icon-text text-center leading-tight">Kỹ Năng</span>
+    </div>
+
+    <!-- Icon 3: Dự án -->
+    <div
+      class="w-20 flex flex-col items-center cursor-pointer hover:bg-white/20 p-2 rounded-lg transition duration-200 border border-transparent hover:border-white/30 desktop-icon"
+      data-hover-text="Vài project sương sương hồi năm nhất năm hai." onclick="openWindow('window-projects')">
+      <i class="fas fa-folder-open text-4xl text-pink-300 drop-shadow-md mb-2"></i>
+      <span class="text-[11px] font-medium text-white desktop-icon-text text-center leading-tight">Dự Án FTU</span>
+    </div>
+
+    <!-- Icon 4: Tài liệu -->
+    <div
+      class="w-20 flex flex-col items-center cursor-pointer hover:bg-white/20 p-2 rounded-lg transition duration-200 border border-transparent hover:border-white/30 desktop-icon"
+      data-hover-text="Toán kinh tế vĩ mô đấy, đừng bấm vào kẻo nhức đầu!" onclick="openWindow('window-docs')">
+      <i class="fas fa-folder-open text-4xl text-pink-300 drop-shadow-md mb-2"></i>
+      <span class="text-[11px] font-medium text-white desktop-icon-text text-center leading-tight">Tài Liệu</span>
+    </div>
+
+    <!-- Icon 5: Thư viện Ảnh -->
+    <div
+      class="w-20 flex flex-col items-center cursor-pointer hover:bg-white/20 p-2 rounded-lg transition duration-200 border border-transparent hover:border-white/30 desktop-icon"
+      data-hover-text="Vào xem ảnh lưu niệm của Thu này!" onclick="openWindow('window-gallery')">
+      <i class="fas fa-images text-4xl text-pink-300 drop-shadow-md mb-2"></i>
+      <span class="text-[11px] font-medium text-white desktop-icon-text text-center leading-tight">Thư Viện Ảnh</span>
+    </div>
+
+    <!-- Icon 6: Sở thích -->
+    <div
+      class="w-20 flex flex-col items-center cursor-pointer hover:bg-white/20 p-2 rounded-lg transition duration-200 border border-transparent hover:border-white/30 desktop-icon"
+      data-hover-text="Đoán xem ngoài học ra mình hay làm gì nào? 👀" onclick="openWindow('window-hobbies')">
+      <i class="fas fa-heart text-4xl text-pink-300 drop-shadow-md mb-2"></i>
+      <span class="text-[11px] font-medium text-white desktop-icon-text text-center leading-tight">Sở Thích</span>
+    </div>
+
+    <!-- Icon 6.5: Âm Nhạc -->
+    <div
+      class="w-20 flex flex-col items-center cursor-pointer hover:bg-white/20 p-2 rounded-lg transition duration-200 border border-transparent hover:border-white/30 desktop-icon"
+      data-hover-text="Playlist nhạc tủ của mình đấy!" onclick="openWindow('window-music')">
+      <i class="fas fa-compact-disc text-4xl text-pink-300 drop-shadow-md mb-2"></i>
+      <span class="text-[11px] font-medium text-white desktop-icon-text text-center leading-tight">Âm Nhạc</span>
+    </div>
+
+    <!-- Icon 7: Paint -->
+    <div
+      class="w-20 flex flex-col items-center cursor-pointer hover:bg-white/20 p-2 rounded-lg transition duration-200 border border-transparent hover:border-white/30 desktop-icon"
+      data-hover-text="Vẽ vời chút cho đỡ stress nha!" onclick="openWindow('window-paint'); initCanvas();">
+      <i class="fas fa-palette text-4xl text-pink-300 drop-shadow-md mb-2"></i>
+      <span class="text-[11px] font-medium text-white desktop-icon-text text-center leading-tight">Bảng Vẽ Paint</span>
+    </div>
+
+  </div>
+
+  <!-- ================= CÁC CỬA SỔ (WINDOWS) ================= -->
+
+  <!-- Cửa sổ 1: Giới thiệu -->
+  <div id="window-about"
+    class="window-app hidden absolute top-[20%] left-[20%] w-[92%] md:w-[700px] glass-panel rounded-xl flex flex-col z-20 scale-95 opacity-0">
+    <div
+      class="h-10 flex items-center justify-between px-3 select-none window-titlebar border-b border-opacity-30 border-gray-400">
+      <div class="flex items-center gap-2 text-xs font-bold">
+        <i class="fas fa-user-circle"></i> Giới Thiệu Bản Thân
+      </div>
+      <div class="flex items-center gap-1">
+        <button class="w-8 h-6 flex items-center justify-center transition rounded hover:bg-black/10"><i
+            class="fas fa-minus text-[10px]"></i></button>
+        <button class="w-8 h-6 flex items-center justify-center transition rounded hover:bg-black/10"><i
+            class="far fa-square text-[10px]"></i></button>
+        <button onclick="closeWindow('window-about')"
+          class="w-8 h-6 flex items-center justify-center transition rounded hover:bg-red-500 hover:text-white"><i
+            class="fas fa-times text-sm"></i></button>
+      </div>
+    </div>
+    <div class="p-8 h-[400px] overflow-y-auto">
+      <div class="flex flex-col md:flex-row items-center gap-6 mb-6">
+        <!-- CHÈN LINK ẢNH ĐẠI DIỆN CỦA BẠN VÀO THUỘC TÍNH src DƯỚI ĐÂY -->
+        <img src="ảnh giới thiệu.jpg"
+          class="w-32 h-32 rounded-full border-4 border-[var(--text-accent)] shadow-lg object-cover flex-shrink-0 bg-white"
+          alt="Minh Thu">
+        <div>
+          <h1 class="text-3xl font-extrabold mb-1" style="color: var(--text-highlight)">Nguyễn Thị Minh Thu ✨</h1>
+          <p class="text-base font-medium">Sinh viên năm 2 | Ngành Kinh tế Quốc tế</p>
+          <p class="text-sm font-semibold mb-3" style="color: var(--text-accent)">🏫 Trường Đại học Ngoại Thương (FTU)
+          </p>
+        </div>
+      </div>
+      <div class="space-y-4 text-base border-t border-opacity-20 border-gray-500 pt-5">
+        <p>🌸 <strong>Xin chào thầy cô và các bạn!</strong> Em là Minh Thu. Là một nữ sinh Ngoại thương, em luôn chủ
+          động trong học tập, yêu thích sự sáng tạo và không ngần ngại học hỏi những điều mới mẻ.</p>
+        <p>💡 <strong>Góc nhìn cuộc sống:</strong> Em tin rằng sự chỉn chu trong từng chi tiết nhỏ — dù là một bài tiểu
+          luận, một slide thuyết trình hay trong các dự án nhỏ bé nhất — đều phản ánh thái độ nghiêm túc và sự trân
+          trọng đối với mọi công việc mình làm.</p>
+        <p class="italic p-3 rounded-xl border border-opacity-20 shadow-sm"
+          style="background: rgba(255,255,255,0.2); border-color: var(--text-accent);">"Hành trình vạn dặm bắt đầu từ
+          một bước chân. Mọi nỗ lực nhỏ mỗi ngày đều là mảnh ghép cho thành công lớn!"</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Cửa sổ 2: Kỹ năng -->
+  <div id="window-skills"
+    class="window-app hidden absolute top-[25%] left-[25%] w-[92%] md:w-[700px] glass-panel rounded-xl flex flex-col z-20 scale-95 opacity-0">
+    <div
+      class="h-10 flex items-center justify-between px-3 select-none window-titlebar border-b border-opacity-30 border-gray-400">
+      <div class="flex items-center gap-2 text-xs font-bold">
+        <i class="fas fa-chart-line"></i> Kỹ Năng & Năng Lực
+      </div>
+      <div class="flex items-center gap-1">
+        <button onclick="closeWindow('window-skills')"
+          class="w-8 h-6 flex items-center justify-center transition rounded hover:bg-red-500 hover:text-white"><i
+            class="fas fa-times text-sm"></i></button>
+      </div>
+    </div>
+    <div class="p-8 h-[400px] overflow-y-auto">
+      <h2 class="text-2xl font-bold mb-1" style="color: var(--text-highlight)">Năng Lực Học Tập & Kỹ Năng Mềm</h2>
+      <div class="space-y-4 mt-6">
+        <!-- Skill 1 -->
+        <div class="p-4 rounded-xl border border-opacity-20 shadow-sm" style="background: rgba(255,255,255,0.2)">
+          <div class="flex justify-between mb-2 text-sm font-bold"><span>Nghiên Cứu & Viết Tiểu Luận</span><span
+              style="color: var(--text-accent)">95%</span></div>
+          <div class="w-full bg-gray-200/50 rounded-full h-2.5 mb-2">
+            <div class="h-2.5 rounded-full" style="width: 95%; background: var(--text-highlight)"></div>
+          </div>
+          <p class="text-[13px] leading-relaxed opacity-90">Có khả năng tìm kiếm, chọn lọc thông tin từ các nguồn tài
+            liệu chuyên ngành uy tín. Kỹ năng tổng hợp dữ liệu, tư duy phản biện và trình bày báo cáo logic, mạch lạc
+            đúng chuẩn form học thuật đại học.</p>
+        </div>
+
+        <!-- Skill 2 -->
+        <div class="p-4 rounded-xl border border-opacity-20 shadow-sm" style="background: rgba(255,255,255,0.2)">
+          <div class="flex justify-between mb-2 text-sm font-bold"><span>Thuyết Trình & Thiết Kế Slide</span><span
+              style="color: var(--text-accent)">90%</span></div>
+          <div class="w-full bg-gray-200/50 rounded-full h-2.5 mb-2">
+            <div class="h-2.5 rounded-full" style="width: 90%; background: var(--text-highlight)"></div>
+          </div>
+          <p class="text-[13px] leading-relaxed opacity-90">Tự tin đứng trước đám đông, truyền đạt ý tưởng rõ ràng, lôi
+            cuốn. Thành thạo việc thiết kế slide chuyên nghiệp, trực quan sinh động bằng PowerPoint và Canva để thu hút
+            người nghe.</p>
+        </div>
+
+        <!-- Skill 3 -->
+        <div class="p-4 rounded-xl border border-opacity-20 shadow-sm" style="background: rgba(255,255,255,0.2)">
+          <div class="flex justify-between mb-2 text-sm font-bold"><span>Giao Tiếp Tiếng Anh</span><span
+              style="color: var(--text-accent)">85%</span></div>
+          <div class="w-full bg-gray-200/50 rounded-full h-2.5 mb-2">
+            <div class="h-2.5 rounded-full" style="width: 85%; background: var(--text-highlight)"></div>
+          </div>
+          <p class="text-[13px] leading-relaxed opacity-90">Giao tiếp lưu loát trong môi trường học thuật và công việc.
+            Đọc hiểu tài liệu chuyên ngành nhanh chóng, có thể tham gia thảo luận nhóm và thuyết trình trôi chảy bằng
+            Tiếng Anh.</p>
+        </div>
+
+        <!-- Skill 4 -->
+        <div class="p-4 rounded-xl border border-opacity-20 shadow-sm" style="background: rgba(255,255,255,0.2)">
+          <div class="flex justify-between mb-2 text-sm font-bold"><span>Tin Học Văn Phòng</span><span
+              style="color: var(--text-accent)">90%</span></div>
+          <div class="w-full bg-gray-200/50 rounded-full h-2.5 mb-2">
+            <div class="h-2.5 rounded-full" style="width: 90%; background: var(--text-highlight)"></div>
+          </div>
+          <p class="text-[13px] leading-relaxed opacity-90">Sử dụng thành thạo Word để soạn văn bản chuẩn format, Excel
+            để xử lý, phân tích số liệu cơ bản, và các công cụ Google Workspace (Docs, Sheets, Drive) tối ưu cho việc
+            làm nhóm.</p>
+        </div>
+
+        <!-- Skill 5 -->
+        <div class="p-4 rounded-xl border border-opacity-20 shadow-sm" style="background: rgba(255,255,255,0.2)">
+          <div class="flex justify-between mb-2 text-sm font-bold"><span>Tiếng Trung Cơ Bản</span><span
+              style="color: var(--text-accent)">50%</span></div>
+          <div class="w-full bg-gray-200/50 rounded-full h-2.5 mb-2">
+            <div class="h-2.5 rounded-full" style="width: 50%; background: var(--text-highlight)"></div>
+          </div>
+          <p class="text-[13px] leading-relaxed opacity-90">Đang trong quá trình tự học và trau dồi. Có thể giao tiếp
+            những mẫu câu chào hỏi hàng ngày, đọc hiểu pinyin để phục vụ sở thích cá nhân cũng như mở rộng cơ hội ngôn
+            ngữ thứ hai.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Cửa sổ: Tài liệu (Placeholder) -->
+  <div id="window-docs"
+    class="window-app hidden absolute top-[10%] left-[10%] w-[92%] md:w-[600px] glass-panel rounded-xl flex flex-col z-20 scale-95 opacity-0">
+    <div
+      class="h-10 flex items-center justify-between px-3 select-none window-titlebar border-b border-opacity-30 border-gray-400">
+      <div class="flex items-center gap-2 text-xs font-bold">
+        <i class="fas fa-file-pdf"></i> Tài Liệu Của Tôi
+      </div>
+      <div class="flex items-center gap-1">
+        <button onclick="closeWindow('window-docs')"
+          class="w-8 h-6 flex items-center justify-center transition rounded hover:bg-red-500 hover:text-white"><i
+            class="fas fa-times text-sm"></i></button>
+      </div>
+    </div>
+    <div class="p-6 h-[400px] overflow-y-auto">
+      <!-- CHÈN LINK TÀI LIỆU CỦA BẠN VÀO ĐÂY (thay thẻ href="#") -->
+      <div class="grid grid-cols-3 gap-4 text-center">
+        <a href="tài liệu 1.pdf" target="_blank"
+          class="flex flex-col items-center p-3 hover:bg-white/30 cursor-pointer rounded transition border border-transparent">
+          <i class="fas fa-file-pdf text-4xl text-red-500 mb-2"></i>
+          <span class="text-xs">Tăng trưởng và phát triển</span>
+        </a>
+        <a href="tài liệu 2.pdf" target="_blank"
+          class="flex flex-col items-center p-3 hover:bg-white/30 cursor-pointer rounded transition border border-transparent">
+          <i class="fas fa-file-pdf text-4xl text-red-500 mb-2"></i>
+          <span class="text-xs">Đầu tư quốc tế</span>
+        </a>
+        <a href="tài liệu 3.pdf" target="_blank"
+          class="flex flex-col items-center p-3 hover:bg-white/30 cursor-pointer rounded transition border border-transparent">
+          <i class="fas fa-file-pdf text-4xl text-red-500 mb-2"></i>
+          <span class="text-xs">Kinh tế vĩ mô</span>
+        </a>
+      </div>
+      <!-- HẾT PHẦN CHÈN TÀI LIỆU -->
+    </div>
+  </div>
+
+  <!-- Cửa sổ: Thư Viện Ảnh (Placeholder) -->
+  <div id="window-gallery"
+    class="window-app hidden absolute top-[15%] left-[15%] w-[92%] md:w-[700px] glass-panel rounded-xl flex flex-col z-20 scale-95 opacity-0">
+    <div
+      class="h-10 flex items-center justify-between px-3 select-none window-titlebar border-b border-opacity-30 border-gray-400">
+      <div class="flex items-center gap-2 text-xs font-bold">
+        <i class="fas fa-images"></i> Thư Viện Ảnh
+      </div>
+      <div class="flex items-center gap-1">
+        <button onclick="closeWindow('window-gallery')"
+          class="w-8 h-6 flex items-center justify-center transition rounded hover:bg-red-500 hover:text-white"><i
+            class="fas fa-times text-sm"></i></button>
+      </div>
+    </div>
+    <div class="p-6 h-[460px] overflow-y-auto">
+      <!-- CHÈN LINK ẢNH THỰC TẾ CỦA BẠN VÀO ĐÂY (thay thẻ href="#") -->
+      <div class="grid grid-cols-2 md:grid-cols-3 gap-4">
+        <a href="thư viện ảnh 1.jpg" target="_blank"><img src="thư viện ảnh 1.jpg"
+            class="w-full h-32 object-cover rounded-lg shadow-sm hover:scale-105 transition cursor-pointer"></a>
+        <a href="thư viện ảnh 2.jpg" target="_blank"><img src="thư viện ảnh 2.jpg"
+            class="w-full h-32 object-cover rounded-lg shadow-sm hover:scale-105 transition cursor-pointer"></a>
+        <a href="thư viện ảnh 3.jpg" target="_blank"><img src="thư viện ảnh 3.jpg"
+            class="w-full h-32 object-cover rounded-lg shadow-sm hover:scale-105 transition cursor-pointer"></a>
+      </div>
+      <!-- HẾT PHẦN CHÈN ẢNH -->
+    </div>
+  </div>
+
+  <!-- Cửa sổ: Dự án FTU -->
+  <div id="window-projects"
+    class="window-app hidden absolute top-[20%] left-[25%] w-[92%] md:w-[700px] glass-panel rounded-xl flex flex-col z-20 scale-95 opacity-0">
+    <div
+      class="h-10 flex items-center justify-between px-3 select-none window-titlebar border-b border-opacity-30 border-gray-400">
+      <div class="flex items-center gap-2 text-xs font-bold">
+        <i class="fas fa-folder-open"></i> Dự Án FTU
+      </div>
+      <div class="flex items-center gap-1">
+        <button onclick="closeWindow('window-projects')"
+          class="w-8 h-6 flex items-center justify-center transition rounded hover:bg-red-500 hover:text-white"><i
+            class="fas fa-times text-sm"></i></button>
+      </div>
+    </div>
+    <div class="p-6 h-[400px] overflow-y-auto">
+      <!-- CHÈN LINK DỰ ÁN CỦA BẠN VÀO ĐÂY (thay thẻ href="#") -->
+      <div class="grid grid-cols-1 gap-4">
+        <a href="dự án ftu 1.docx" target="_blank"
+          class="block bg-white/40 p-5 rounded-xl border border-opacity-20 hover:bg-white/60 transition shadow-sm">
+          <h3 class="font-bold text-lg mb-1" style="color: var(--text-highlight)"> Ảnh hưởng của chất lượng thể chế đến tăng trưởng kinh tế</h3>
+          <span class="inline-block px-2 py-1 bg-white/50 text-xs font-semibold rounded mb-3" style="color: var(--text-accent)">Kinh Tế Lượng</span>
+          <p class="text-sm opacity-90">Leader dự án.</p>
+        </a>
+        <a href="dự án ftu 2.docx" target="_blank"
+          class="block bg-white/40 p-5 rounded-xl border border-opacity-20 hover:bg-white/60 transition shadow-sm">
+          <h3 class="font-bold text-lg mb-1" style="color: var(--text-highlight)">Tác động của kiều hối đến độ mở thương mại</h3>
+          <span class="inline-block px-2 py-1 bg-white/50 text-xs font-semibold rounded mb-3" style="color: var(--text-accent)">Kinh Tế Quốc Tế</span>
+          <p class="text-sm opacity-90">Leader dự án.</p>
+        </a>
+        <a href="dự án ftu 3.docx" target="_blank"
+          class="block bg-white/40 p-5 rounded-xl border border-opacity-20 hover:bg-white/60 transition shadow-sm">
+          <h3 class="font-bold text-lg mb-1" style="color: var(--text-highlight)">Tiêu dùng nội địa đến tăng trưởng kinh tế</h3>
+          <span class="inline-block px-2 py-1 bg-white/50 text-xs font-semibold rounded mb-3" style="color: var(--text-accent)">Kinh Tế Vĩ Mô</span>
+          <p class="text-sm opacity-90">Nghiên cứu đánh giá định lượng tác động của tiêu dùng nội địa đến tăng trưởng kinh tế tại khu vực Châu Á.</p>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Cửa sổ: Sở thích -->
+  <div id="window-hobbies"
+    class="window-app hidden absolute top-[25%] left-[30%] w-[92%] md:w-[600px] glass-panel rounded-xl flex flex-col z-20 scale-95 opacity-0">
+    <div
+      class="h-10 flex items-center justify-between px-3 select-none window-titlebar border-b border-opacity-30 border-gray-400">
+      <div class="flex items-center gap-2 text-xs font-bold">
+        <i class="fas fa-headphones-alt"></i> Sở Thích & Đời Thường
+      </div>
+      <div class="flex items-center gap-1">
+        <button onclick="closeWindow('window-hobbies')"
+          class="w-8 h-6 flex items-center justify-center transition rounded hover:bg-red-500 hover:text-white"><i
+            class="fas fa-times text-sm"></i></button>
+      </div>
+    </div>
+    <div class="p-8 h-[350px] overflow-y-auto">
+      <h2 class="text-2xl font-bold mb-4" style="color: var(--text-highlight)">Mình thích làm gì lúc rảnh rỗi?</h2>
+      <div class="space-y-4">
+        <div class="flex items-start gap-4 p-4 rounded-xl bg-white/30 border border-opacity-20 shadow-sm">
+          <i class="fas fa-music text-3xl mt-1" style="color: var(--icon-color)"></i>
+          <div>
+            <h3 class="font-bold text-lg">Nghe nhạc lofi</h3>
+            <p class="text-sm opacity-90">Người bạn đồng hành không thể thiếu mỗi khi chạy deadline lúc 2h sáng.</p>
+          </div>
+        </div>
+        <div class="flex items-start gap-4 p-4 rounded-xl bg-white/30 border border-opacity-20 shadow-sm">
+          <i class="fas fa-camera-retro text-3xl mt-1" style="color: var(--icon-color)"></i>
+          <div>
+            <h3 class="font-bold text-lg">Xem phim & Chụp ảnh</h3>
+            <p class="text-sm opacity-90">Cực kỳ thích lưu giữ những khoảnh khắc đẹp của mây trời và đường phố. Lâu lâu
+              cày phim để reset não.</p>
+          </div>
+        </div>
+        <div class="flex items-start gap-4 p-4 rounded-xl bg-white/30 border border-opacity-20 shadow-sm">
+          <i class="fas fa-microphone-alt text-3xl mt-1" style="color: var(--icon-color)"></i>
+          <div>
+            <h3 class="font-bold text-lg">Thích hát... nhưng hát dở 🎤</h3>
+            <p class="text-sm opacity-90">Đam mê âm nhạc mãnh liệt nhưng giọng hát lại tỉ lệ nghịch với niềm đam mê. Xin
+              lỗi hàng xóm vì những đêm concert phòng tắm!</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Cửa sổ: Âm Nhạc -->
+  <div id="window-music"
+    class="window-app hidden absolute top-[15%] left-[20%] w-[92%] md:w-[500px] glass-panel rounded-xl flex flex-col z-20 scale-95 opacity-0">
+    <div
+      class="h-10 flex items-center justify-between px-3 select-none window-titlebar border-b border-opacity-30 border-gray-400">
+      <div class="flex items-center gap-2 text-xs font-bold">
+        <i class="fas fa-music"></i> Playlist Của Thu
+      </div>
+      <div class="flex items-center gap-1">
+        <button onclick="closeWindow('window-music')"
+          class="w-8 h-6 flex items-center justify-center transition rounded hover:bg-red-500 hover:text-white"><i
+            class="fas fa-times text-sm"></i></button>
+      </div>
+    </div>
+    <div class="p-6 h-[350px] overflow-y-auto">
+      <p class="mb-4 text-sm font-semibold opacity-80 italic">Đây là những bài hát mình nghe đi nghe lại mỗi ngày!</p>
+      
+      <!-- DANH SÁCH NHẠC MỚI ĐÃ ĐƯỢC ĐỒNG BỘ -->
+      <div class="flex flex-col gap-3">
+        <div onclick="playPlaylistSong('Kiêu Ngạo _ 囂張.mp3', this)" class="playlist-item flex items-center gap-4 bg-white/40 p-3 rounded-xl border border-opacity-20 hover:bg-white/60 transition shadow-sm cursor-pointer">
+          <div class="w-10 h-10 bg-pink-300 rounded flex items-center justify-center text-white flex-shrink-0">
+            <i class="fas fa-play"></i>
+          </div>
+          <div>
+            <h3 class="font-bold text-sm">Kiêu Ngạo</h3>
+          </div>
+        </div>
+        
+        <div onclick="playPlaylistSong('Flowers.mp3', this)" class="playlist-item flex items-center gap-4 bg-white/40 p-3 rounded-xl border border-opacity-20 hover:bg-white/60 transition shadow-sm cursor-pointer">
+          <div class="w-10 h-10 bg-blue-300 rounded flex items-center justify-center text-white flex-shrink-0">
+            <i class="fas fa-play"></i>
+          </div>
+          <div>
+            <h3 class="font-bold text-sm">Flowers</h3>
+          </div>
+        </div>
+        
+        <div onclick="playPlaylistSong('That Girl.mp3', this)" class="playlist-item flex items-center gap-4 bg-white/40 p-3 rounded-xl border border-opacity-20 hover:bg-white/60 transition shadow-sm cursor-pointer">
+          <div class="w-10 h-10 bg-purple-300 rounded flex items-center justify-center text-white flex-shrink-0">
+            <i class="fas fa-play"></i>
+          </div>
+          <div>
+            <h3 class="font-bold text-sm">That Girl</h3>
+          </div>
+        </div>
+        
+        <div onclick="playPlaylistSong('Một Năm Mới Bình An.mp3', this)" class="playlist-item flex items-center gap-4 bg-white/40 p-3 rounded-xl border border-opacity-20 hover:bg-white/60 transition shadow-sm cursor-pointer">
+          <div class="w-10 h-10 bg-yellow-400 rounded flex items-center justify-center text-white flex-shrink-0">
+            <i class="fas fa-play"></i>
+          </div>
+          <div>
+            <h3 class="font-bold text-sm">Một Năm Mới Bình An</h3>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Cửa sổ: Paint -->
+  <div id="window-paint"
+    class="window-app hidden absolute top-[20%] left-[40%] w-[92%] md:w-[500px] glass-panel rounded-xl flex flex-col z-20 scale-95 opacity-0">
+    <div
+      class="h-10 flex items-center justify-between px-3 select-none window-titlebar border-b border-opacity-30 border-gray-400">
+      <div class="flex items-center gap-2 text-xs font-bold">
+        <i class="fas fa-palette"></i> Bảng Vẽ Paint Mini
+      </div>
+      <div class="flex items-center gap-1">
+        <button onclick="closeWindow('window-paint')"
+          class="w-8 h-6 flex items-center justify-center transition rounded hover:bg-red-500 hover:text-white"><i
+            class="fas fa-times text-sm"></i></button>
+      </div>
+    </div>
+    <div class="p-4 bg-white/80 rounded-b-xl flex flex-col items-center">
+      <div class="flex gap-4 mb-3 w-full">
+        <input type="color" id="paintColor" value="#db2777" class="w-10 h-8 cursor-pointer border-0 p-0">
+        <button onclick="clearCanvas()" class="px-4 py-1 bg-gray-200 rounded font-bold text-xs hover:bg-gray-300">Xóa
+          bảng</button>
+      </div>
+      <canvas id="paintCanvas" width="460" height="300"
+        class="bg-white border-2 border-gray-300 shadow-inner rounded cursor-crosshair touch-none"></canvas>
+      <p class="text-[10px] mt-2 opacity-70">Lưu ý: Bạn cứ vẽ thoải mái nhé, xả stress xong đóng lại là biến mất!</p>
+    </div>
+  </div>
+
+
+  <!-- ================= THANH TASKBAR ================= -->
+  <div class="absolute bottom-0 w-full h-14 taskbar flex items-center justify-between px-4 z-50">
+    <!-- Nút Theme -->
+    <div class="flex items-center gap-2 w-1/4 relative">
+      <button onclick="toggleThemeMenu()" class="px-3 py-2 hover:bg-white/30 rounded transition font-bold text-sm">
+        <i class="fas fa-paint-roller"></i> Giao diện
+      </button>
+      <!-- Menu Đổi Theme -->
+      <div id="theme-menu" class="glass-panel p-2 rounded-lg flex-col gap-2">
+        <button onclick="setTheme('default')" class="w-full text-left px-3 py-1 hover:bg-white/30 rounded text-sm"><i
+            class="fas fa-candy-cane text-pink-400"></i> Aesthetic Mode</button>
+        <button onclick="setTheme('dark')" class="w-full text-left px-3 py-1 hover:bg-white/30 rounded text-sm"><i
+            class="fas fa-moon text-blue-400"></i> Dark Mode</button>
+        <button onclick="setTheme('windows')" class="w-full text-left px-3 py-1 hover:bg-white/30 rounded text-sm"><i
+            class="fab fa-windows text-blue-600"></i> Giao diện Windows</button>
+      </div>
+    </div>
+
+    <!-- Taskbar Icons -->
+    <div class="flex items-center gap-1 justify-center w-2/4">
+      <button class="w-10 h-10 rounded flex items-center justify-center hover:bg-white/30 transition">
+        <i class="fab fa-windows text-2xl" style="color: var(--icon-color)"></i>
+      </button>
+      <button onclick="openWindow('window-docs')"
+        class="w-10 h-10 rounded flex items-center justify-center hover:bg-white/30 transition text-xl">
+        <i class="fas fa-folder-open" style="color: var(--icon-color)"></i>
+      </button>
+      <button onclick="toggleMusic()"
+        class="w-10 h-10 rounded flex items-center justify-center hover:bg-white/30 transition relative group text-xl">
+        <i id="sound-icon-taskbar" class="fas fa-music" style="color: var(--icon-color)"></i>
+      </button>
+    </div>
+
+    <!-- System Tray -->
+    <div class="flex items-center justify-end gap-1 w-1/4">
+      <div class="flex flex-col items-end justify-center px-2 h-10 hover:bg-white/30 rounded cursor-default transition">
+        <div id="clock" class="text-xs font-bold tracking-wider">00:00</div>
+        <div id="date" class="text-[10px]">01/01/2024</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // System Initialization
+    function enterDesktop() {
+      const intro = document.getElementById('intro-screen');
+      intro.style.opacity = '0';
+      setTimeout(() => {
+        intro.style.visibility = 'hidden';
+        const music = document.getElementById('bg-music');
+        music.volume = 0.4;
+        music.play().catch(() => console.log("Trình duyệt chặn autoplay audio"));
+
+        // Pet welcome message
+        showPetMessage("Chào mừng bạn đã vào thế giới của Minh Thu! 🎉");
+      }, 1000);
+    }
+
+    // Window Management & Z-Index
+    let zIndexCounter = 20;
+
+    function openWindow(id) {
+      document.querySelectorAll('.window-app').forEach(win => { if(win.id !== id && !win.classList.contains('hidden')) closeWindow(win.id); });
+      const targetWin = document.getElementById(id);
+      if (!targetWin) return;
+      zIndexCounter++;
+      targetWin.style.zIndex = zIndexCounter;
+      targetWin.classList.remove('hidden');
+      setTimeout(() => {
+        targetWin.classList.remove('scale-95');
+        targetWin.classList.remove('opacity-0');
+        targetWin.classList.add('scale-100');
+        targetWin.classList.add('opacity-100');
+      }, 10);
+    }
+
+    function closeWindow(id) {
+      const win = document.getElementById(id);
+      win.classList.remove('scale-100');
+      win.classList.remove('opacity-100');
+      win.classList.add('scale-95');
+      win.classList.add('opacity-0');
+      setTimeout(() => { win.classList.add('hidden'); }, 200);
+    }
+
+    // Make windows draggable
+    document.querySelectorAll('.window-titlebar, .window-draggable').forEach(bar => {
+      const win = bar.closest('.window-app') || bar;
+
+      win.addEventListener('mousedown', () => {
+        zIndexCounter++;
+        win.style.zIndex = zIndexCounter;
+      });
+
+      let isDragging = false, startX, startY, initialX, initialY;
+
+      bar.addEventListener('mousedown', (e) => {
+        if (e.target.tagName.toLowerCase() === 'button' || e.target.closest('button')) return; // Ignore buttons
+        isDragging = true;
+        bar.style.cursor = 'grabbing';
+        const rect = win.getBoundingClientRect();
+        if (win.style.transform.includes('translate')) {
+          win.style.left = rect.left + 'px';
+          win.style.top = rect.top + 'px';
+          win.style.transform = 'none';
+        }
+        startX = e.clientX;
+        startY = e.clientY;
+        initialX = win.offsetLeft;
+        initialY = win.offsetTop;
+      });
+
+      document.addEventListener('mousemove', (e) => {
+        if (!isDragging) return;
+        win.style.left = (initialX + (e.clientX - startX)) + 'px';
+        win.style.top = (initialY + (e.clientY - startY)) + 'px';
+      });
+
+      document.addEventListener('mouseup', () => {
+        isDragging = false;
+        bar.style.cursor = 'grab';
+      });
+    });
+
+    // Theme Management
+    let currentTheme = 'default';
+    function toggleThemeMenu() {
+      const menu = document.getElementById('theme-menu');
+      menu.style.display = menu.style.display === 'flex' ? 'none' : 'flex';
+    }
+
+    function setTheme(themeName) {
+      document.body.setAttribute('data-theme', themeName);
+      currentTheme = themeName;
+      toggleThemeMenu();
+
+      // Đổi câu thoại của Pet
+      if (themeName === 'dark') showPetMessage("Ui da tối quá, bạn cú đêm à? 🦉");
+      else if (themeName === 'windows') showPetMessage("Giao diện Windows quen thuộc và chuyên nghiệp! 💻");
+      else showPetMessage("Trở lại màu hồng kẹo ngọt yêu thích! 🌸");
+    }
+
+    // Virtual Pet Logic
+    let petTimeout;
+    const petBubble = document.getElementById('pet-bubble');
+
+    function showPetMessage(msg) {
+      petBubble.innerText = msg;
+      petBubble.style.opacity = '1';
+      clearTimeout(petTimeout);
+      petTimeout = setTimeout(() => {
+        petBubble.style.opacity = '0';
+      }, 4000);
+    }
+
+    document.querySelectorAll('.desktop-icon').forEach(icon => {
+      icon.addEventListener('mouseenter', function () {
+        const msg = this.getAttribute('data-hover-text');
+        if (msg) showPetMessage(msg);
+      });
+    });
+
+    // Random Pet messages every 30s if idle
+    setInterval(() => {
+      if (petBubble.style.opacity === '0') {
+        const jokes = [
+          "Thu đang đi pha cà phê, bạn cứ tự nhiên khám phá nhé! ☕",
+          "Kinh tế vĩ mô khó quá, ai cứu với... 😭",
+          "Deadline dí sát mông rồi, ét o ét!! 🚨",
+          "Nhớ uống đủ nước nha bạn ơi! 💧"
+        ];
+        showPetMessage(jokes[Math.floor(Math.random() * jokes.length)]);
+      }
+    }, 30000);
+
+    // Clock
+    setInterval(() => {
+      const d = new Date();
+      document.getElementById('clock').innerText = d.getHours().toString().padStart(2, '0') + ':' + d.getMinutes().toString().padStart(2, '0');
+      document.getElementById('date').innerText = d.getDate().toString().padStart(2, '0') + '/' + (d.getMonth() + 1).toString().padStart(2, '0') + '/' + d.getFullYear();
+    }, 1000);
+
+    // Particle Effect
+    function createParticle() {
+      const particle = document.createElement('div');
+      particle.classList.add('particle');
+
+      // If dark mode, snow. Else, petal.
+      if (currentTheme === 'dark') {
+        particle.classList.add('snow');
+        particle.style.width = Math.random() * 5 + 3 + 'px';
+      } else {
+        particle.classList.add('petal');
+        particle.style.width = Math.random() * 10 + 10 + 'px';
+      }
+
+      particle.style.height = particle.style.width;
+      particle.style.left = Math.random() * 100 + 'vw';
+      particle.style.animationDuration = Math.random() * 3 + 6 + 's';
+      document.body.appendChild(particle);
+      setTimeout(() => particle.remove(), 9000);
+    }
+    setInterval(createParticle, 500);
+
+    // Paint App Logic
+    let canvas, ctx, isDrawing = false;
+    function initCanvas() {
+      if (canvas) return; // already initialized
+      canvas = document.getElementById('paintCanvas');
+      ctx = canvas.getContext('2d');
+
+      canvas.addEventListener('mousedown', startPosition);
+      canvas.addEventListener('mouseup', endPosition);
+      canvas.addEventListener('mousemove', draw);
+
+      // Touch support
+      canvas.addEventListener('touchstart', (e) => { e.preventDefault(); startPosition(e.touches[0]); });
+      canvas.addEventListener('touchend', (e) => { e.preventDefault(); endPosition(); });
+      canvas.addEventListener('touchmove', (e) => { e.preventDefault(); draw(e.touches[0]); });
+    }
+
+    function startPosition(e) {
+      isDrawing = true;
+      draw(e);
+    }
+    function endPosition() {
+      isDrawing = false;
+      ctx.beginPath();
+    }
+    function draw(e) {
+      if (!isDrawing) return;
+      const rect = canvas.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
+
+      ctx.lineWidth = 4;
+      ctx.lineCap = 'round';
+      ctx.strokeStyle = document.getElementById('paintColor').value;
+
+      ctx.lineTo(x, y);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+    }
+    function clearCanvas() {
+      if (ctx) ctx.clearRect(0, 0, canvas.width, canvas.height);
+    }
+
+    // ================= XỬ LÝ ÂM NHẠC TỰ ĐỘNG =================
+    const playlistAudio = new Audio();
+    let currentPlaylistSrc = "";
+    
+    function playPlaylistSong(src, element) {
+      const bgMusic = document.getElementById('bg-music');
+      const taskbarIcon = document.getElementById('sound-icon-taskbar');
+      const icon = element.querySelector('i');
+
+      // Nếu click vào chính bài đang phát -> Tạm dừng bài đó, bật lại nhạc nền
+      if (currentPlaylistSrc === src && !playlistAudio.paused) {
+        playlistAudio.pause();
+        icon.className = 'fas fa-play';
+        
+        // Bật lại nhạc nền
+        bgMusic.play();
+        taskbarIcon.className = 'fas fa-pause';
+        return;
+      }
+
+      // Đổi tất cả icon Play trong danh sách về trạng thái chưa phát
+      document.querySelectorAll('.playlist-item i').forEach(i => i.className = 'fas fa-play');
+      
+      // Tắt nhạc nền ở Taskbar (nếu đang bật)
+      if (!bgMusic.paused) {
+        bgMusic.pause();
+        taskbarIcon.className = 'fas fa-music';
+      }
+
+      // Phát bài hát mới được chọn
+      currentPlaylistSrc = src;
+      playlistAudio.src = src;
+      playlistAudio.play();
+      icon.className = 'fas fa-pause';
+    }
+
+    // Xử lý khi bài hát trong Playlist kết thúc -> Tự động bật lại nhạc nền
+    playlistAudio.addEventListener('ended', () => {
+      document.querySelectorAll('.playlist-item i').forEach(i => i.className = 'fas fa-play');
+      const bgMusic = document.getElementById('bg-music');
+      bgMusic.play();
+      document.getElementById('sound-icon-taskbar').className = 'fas fa-pause';
+    });
+
+    // Cập nhật lại hàm bật/tắt nhạc nền ở thanh Taskbar
+    function toggleMusic() {
+      const bgMusic = document.getElementById('bg-music');
+      const icon = document.getElementById('sound-icon-taskbar');
+      
+      if (bgMusic.paused) {
+        // Nếu Playlist đang hát, phải tắt Playlist đi mới được bật nhạc nền
+        if (!playlistAudio.paused) {
+          playlistAudio.pause();
+          document.querySelectorAll('.playlist-item i').forEach(i => i.className = 'fas fa-play');
+        }
+        
+        bgMusic.play();
+        icon.className = 'fas fa-pause';
+        showPetMessage("Lofi chill chill để chạy deadline nha! 🎶");
+      } else {
+        // Tắt nhạc nền
+        bgMusic.pause();
+        icon.className = 'fas fa-music';
+      }
+    }
+  </script>
+</body>
+
+</html>
